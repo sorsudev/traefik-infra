@@ -1,0 +1,21 @@
+http:
+  middlewares:
+    https-redirect:
+      redirectScheme:
+        scheme: https
+        permanent: true
+
+    security-headers:
+      headers:
+        frameDeny: true
+        sslRedirect: true
+        stsSeconds: 63072000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        forceSTSHeader: true
+
+    auth:
+      basicAuth:
+        users:
+          - "user:$apr1$.vq9UuBK$AYLe200tS2YPJBcVuyejK1"
+

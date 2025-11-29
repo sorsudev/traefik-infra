@@ -1,0 +1,23 @@
+services:
+  web:
+    image: trafex/php-nginx:3.9.0
+    container_name: sitio_web
+    restart: unless-stopped
+    networks:
+      - traefik-proxy
+      - connection-services-
+    volumes:
+      - ./www:/var/www/html
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.sitio.rule=Host(`sitio-sample.com`)"
+      - "traefik.http.routers.sitio.entrypoints=websecure"
+      - "traefik.http.routers.sitio.tls.certresolver=letsencryptstaging"
+      - "traefik.http.services.sitio.loadbalancer.server.port=8080"
+      - "traefik.docker.network=traefik-proxy"
+
+networks:
+  traefik-proxy:
+    external: true
+  connection-services-:
+    external: true

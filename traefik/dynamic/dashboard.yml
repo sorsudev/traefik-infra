@@ -1,0 +1,11 @@
+http:
+  routers:
+    traefik-dashboard:
+      rule: "Host(`traefik.example.com.mx`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: api@internal
+      middlewares:
+        - auth

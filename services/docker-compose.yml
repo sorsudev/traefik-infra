@@ -1,0 +1,65 @@
+services:
+  postgres:
+    container_name: postgres_server
+    image: postgres:16.10
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    networks:
+      - connection-services-
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER
+      - POSTGRES_PASSWORD
+      - POSTGRES_DB
+
+  mariadb:
+    container_name: mariadb_server
+    image: mariadb:11.4.8
+    volumes:
+      - ./mariadb/datadir:/var/lib/mysql
+    networks:
+      - connection-services-
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD
+      - MYSQL_DATABASE
+      - MYSQL_USER
+      - MYSQL_PASSWORD
+
+  redis:
+    build:
+      context: .
+      dockerfile: redis-Dockerfile
+    container_name: redis_server
+    privileged: true
+    networks:
+      - connection-services-
+    restart: unless-stopped
+    command: sh -c "./redisinit.sh"
+    volumes:
+      - cache:/data:rw
+    environment:
+      - REDISPASS
+
+  adminer:
+    container_name: admine
+    image: adminer:5.4.1
+    networks:
+      - connection-services-
+      - traefik-proxy
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.adminer.rule=Host(`adminer.domain.mx`)"
+      - "traefik.http.routers.adminer.entrypoints=websecure"
+      - "traefik.http.routers.adminer.tls.certresolver=letsencrypt"
+
+networks:
+  connection-services-:
+    external: true
+  traefik-proxy:
+    external: true
+
+volumes:
+  cache:
+    driver: local

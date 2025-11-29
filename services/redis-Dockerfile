@@ -1,0 +1,4 @@
+FROM redis:8.4.0-alpine
+WORKDIR /redis
+COPY redisinit.sh ./
+RUN chmod +x redisinit.sh
